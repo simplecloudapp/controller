@@ -1,0 +1,3 @@
+# Collapse generated SQL and OpenAPI diffs in GitHub reviews.
+internal/db/*.go linguist-generated=true
+internal/web/docs/* linguist-generated=true

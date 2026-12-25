@@ -1,0 +1,95 @@
+syntax = "proto3";
+
+package simplecloud.adventure.v1;
+
+option java_package = "app.simplecloud.proto.adventure.v1";
+option java_multiple_files = true;
+
+// Adventure component as serialized JSON (MiniMessage or legacy format)
+message AdventureComponent {
+  string json = 1;
+}
+
+// Adventure book structure
+message AdventureBook {
+  AdventureComponent title = 1;
+  AdventureComponent author = 2;
+  repeated AdventureComponent pages = 3;
+}
+
+// Adventure sound configuration
+message AdventureSound {
+  string sound = 1;
+  SoundSource source = 2;
+  float volume = 3;
+  float pitch = 4;
+}
+
+// Coordinates for positional sound
+message SoundCoordinates {
+  double x = 1;
+  double y = 2;
+  double z = 3;
+}
+
+// Adventure boss bar configuration
+message AdventureBossBar {
+  string id = 1;
+  AdventureComponent title = 2;
+  float progress = 3;
+  BossBarColor color = 4;
+  BossBarOverlay overlay = 5;
+  repeated BossBarFlag flags = 6;
+}
+
+// Title times configuration
+message TitleTimes {
+  int64 fade_in_ms = 1;
+  int64 stay_ms = 2;
+  int64 fade_out_ms = 3;
+}
+
+// BossBar color options
+enum BossBarColor {
+  BOSS_BAR_COLOR_UNSPECIFIED = 0;
+  BOSS_BAR_COLOR_PINK = 1;
+  BOSS_BAR_COLOR_BLUE = 2;
+  BOSS_BAR_COLOR_RED = 3;
+  BOSS_BAR_COLOR_GREEN = 4;
+  BOSS_BAR_COLOR_YELLOW = 5;
+  BOSS_BAR_COLOR_PURPLE = 6;
+  BOSS_BAR_COLOR_WHITE = 7;
+}
+
+// BossBar overlay style
+enum BossBarOverlay {
+  BOSS_BAR_OVERLAY_UNSPECIFIED = 0;
+  BOSS_BAR_OVERLAY_PROGRESS = 1;
+  BOSS_BAR_OVERLAY_NOTCHED_6 = 2;
+  BOSS_BAR_OVERLAY_NOTCHED_10 = 3;
+  BOSS_BAR_OVERLAY_NOTCHED_12 = 4;
+  BOSS_BAR_OVERLAY_NOTCHED_20 = 5;
+}
+
+// BossBar flags
+enum BossBarFlag {
+  BOSS_BAR_FLAG_UNSPECIFIED = 0;
+  BOSS_BAR_FLAG_DARKEN_SCREEN = 1;
+  BOSS_BAR_FLAG_PLAY_BOSS_MUSIC = 2;
+  BOSS_BAR_FLAG_CREATE_WORLD_FOG = 3;
+}
+
+// Sound source categories
+enum SoundSource {
+  SOUND_SOURCE_UNSPECIFIED = 0;
+  SOUND_SOURCE_MASTER = 1;
+  SOUND_SOURCE_MUSIC = 2;
+  SOUND_SOURCE_RECORD = 3;
+  SOUND_SOURCE_WEATHER = 4;
+  SOUND_SOURCE_BLOCK = 5;
+  SOUND_SOURCE_HOSTILE = 6;
+  SOUND_SOURCE_NEUTRAL = 7;
+  SOUND_SOURCE_PLAYER = 8;
+  SOUND_SOURCE_AMBIENT = 9;
+  SOUND_SOURCE_VOICE = 10;
+}

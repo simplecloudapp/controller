@@ -1,0 +1,21 @@
+version: v2
+modules:
+  - path: simplecloud/controller/v2
+    name: buf.build/simplecloud/controller
+  - path: simplecloud/player/v2
+    name: buf.build/simplecloud/player
+  - path: simplecloud/adventure/v1
+    name: buf.build/simplecloud/adventure
+lint:
+  use:
+    - STANDARD
+  except:
+    - FIELD_NOT_REQUIRED
+    - PACKAGE_NO_IMPORT_CYCLE
+    - PACKAGE_DIRECTORY_MATCH
+breaking:
+  use:
+    - FILE
+  except:
+    - EXTENSION_NO_DELETE
+    - FIELD_SAME_DEFAULT

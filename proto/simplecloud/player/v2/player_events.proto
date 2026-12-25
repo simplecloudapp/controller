@@ -1,0 +1,82 @@
+syntax = "proto3";
+
+package simplecloud.player.v2;
+
+option java_package = "app.simplecloud.proto.player.v2";
+option java_multiple_files = true;
+
+import "player_configuration.proto";
+import "adventure_types.proto";
+
+// Event: Player logged into the network
+message PlayerLoginEvent {
+  string network_id = 1;
+  string player_id = 2;           // Minecraft UUID
+  string proxy_name = 3;          // Name of the proxy the player joined through
+  int64 timestamp = 4;
+  PlayerConfig config = 5;
+  string session_id = 6;
+  bool is_new_player = 7;         // First time on this network
+  bool name_changed = 8;          // Name changed since last login
+}
+
+// Event: Player disconnected from the network
+message PlayerDisconnectEvent {
+  string network_id = 1;
+  string player_id = 2;
+  string proxy_name = 3;          // Name of the proxy the player was on
+  string server_name = 4;         // Name the proxy registered the player's server under
+  int64 timestamp = 5;
+  PlayerConfig config = 6;
+  int64 session_duration_seconds = 7;
+}
+
+// Event: Player switched servers
+message PlayerServerSwitchEvent {
+  string network_id = 1;
+  string player_id = 2;
+  // Name the proxy registered the player's previous server under. Empty when
+  // no previous server is known.
+  string previous_server_name = 3;
+  string new_server_name = 4;     // Name the proxy registered the player's new server under
+  int64 timestamp = 5;
+  PlayerConfig config = 6;
+}
+
+// Event: Player was kicked
+message PlayerKickEvent {
+  string network_id = 1;
+  string player_id = 2;
+  string server_name = 3;         // Name the proxy registered the player's server under
+  simplecloud.adventure.v1.AdventureComponent kick_reason = 4;
+  int64 timestamp = 5;
+  PlayerConfig config = 6;
+}
+
+// Event: Player profile changed (name/skin change detected)
+message PlayerProfileChangedEvent {
+  string network_id = 1;
+  string player_id = 2;
+  int64 timestamp = 3;
+  PlayerProfile old_profile = 4;
+  PlayerProfile new_profile = 5;
+}
+
+// Event: Player client settings updated
+message PlayerClientSettingsUpdatedEvent {
+  string network_id = 1;
+  string player_id = 2;
+  string session_id = 3;
+  int64 timestamp = 4;
+  PlayerClientSettings settings = 5;
+}
+
+// Published when a player's properties are replaced, merged or have keys deleted
+message PlayerPropertiesUpdatedEvent {
+  string network_id = 1;
+  string player_id = 2;
+  int64 timestamp = 3;
+  map<string, string> properties = 4;
+  map<string, string> old_properties = 5;
+  PlayerConfig config = 6;
+}

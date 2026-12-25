@@ -1,0 +1,83 @@
+# Binaries for programs and plugins
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test binary, built with `go test -c`
+*.test
+
+# Output of the go coverage tool, specifically when used with LiteIDE
+*.out
+
+# Dependency directories (remove the comment below to include it)
+# vendor/
+
+# Go workspace file
+go.work
+
+# GoLand/IntelliJ specific
+.idea/*
+!.idea/.gitignore
+!.idea/vcs.xml
+!.idea/misc.xml
+!.idea/codeStyles/
+!.idea/runConfigurations/
+*.iws
+*.iml
+*.ipr
+out/
+
+# macOS specific
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Linux specific
+*~
+.directory
+.Trash-*
+
+# Windows specific
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Build
+bin/
+build/
+dist/
+.coverage/
+
+# Debug files
+debug
+__debug_bin
+
+# Log files
+*.log
+*.log.gz
+
+# Environment variables
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Project specific
+# Add any project-specific patterns here
+
+run/
+/tools/
+
+# OpenCode (local AI plugin)
+.opencode/
+
+# Redis snapshots
+dump.rdb
+
+# Claude Code local settings
+.claude/settings.local.json
+
+nats-user-nkey.txt

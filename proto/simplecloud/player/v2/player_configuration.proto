@@ -1,0 +1,94 @@
+syntax = "proto3";
+
+package simplecloud.player.v2;
+
+option java_package = "app.simplecloud.proto.player.v2";
+option java_multiple_files = true;
+
+import "player_types.proto";
+
+// Global player identity (Minecraft UUID based)
+message Player {
+  string id = 1;           // Minecraft UUID, the same value as unique_id
+  string unique_id = 2;    // Minecraft UUID (globally unique)
+  int64 created_at = 3;
+  int64 updated_at = 4;
+}
+
+// Player profile (name/skin history) - GLOBAL
+message PlayerProfile {
+  string id = 1;
+  string player_id = 2;    // References Player.id
+  string name = 3;         // Minecraft name at this point in time
+  string texture = 4;      // Base64 skin texture
+  reserved 5;              // Was: signature (removed - not needed)
+  int64 created_at = 6;
+  int64 updated_at = 7;
+}
+
+// Network-specific player relationship
+message NetworkPlayer {
+  string id = 1;
+  string network_id = 2;
+  string player_id = 3;           // References Player.id
+  int64 first_seen = 4;           // First time on this network
+  int64 last_seen = 5;            // Last time on this network
+  int64 online_time_seconds = 6;  // Total online time on THIS network
+  map<string, string> properties = 7;  // Network-specific properties
+}
+
+// Session tracking - per network
+message PlayerSession {
+  string id = 1;
+  string network_id = 2;
+  string player_id = 3;           // References Player.id (Minecraft UUID)
+  // Java hashCode() of the client's socket address. For IPv4 that is the
+  // address plus the port, so most of the address can be read back from it.
+  string address_hash = 4;
+  int32 client_version = 5;       // Numerical client version
+  bool online_mode = 6;
+  int64 login_time = 7;
+  int64 logout_time = 8;          // 0 if still online
+  int64 created_at = 9;
+  int64 updated_at = 10;
+}
+
+// Client settings - per session
+message PlayerClientSettings {
+  string id = 1;
+  string session_id = 2;          // References PlayerSession.id
+  ChatMode chat_mode = 3;
+  string locale = 4;
+  MainHand main_hand = 5;
+  int32 view_distance = 6;
+  bool chat_colors = 7;
+  bool client_listing_allowed = 8;
+  repeated string skin_parts = 9; // Enabled skin parts
+  int64 created_at = 10;
+  int64 updated_at = 11;
+}
+
+// Player connection details (for runtime/cache use)
+message PlayerConnectionConfig {
+  string client_language = 1;
+  int32 numerical_client_version = 2;
+  bool online_mode = 3;
+  string last_server_name = 4;
+  bool online = 5;
+  string last_proxy_server_name = 6;
+}
+
+// Full player configuration (runtime representation with online state)
+message PlayerConfig {
+  string unique_id = 1;                   // Minecraft UUID
+  string name = 2;                        // Current name
+  int64 first_seen = 3;                   // First seen on this network
+  int64 last_seen = 4;                    // Last seen on this network
+  int64 online_time_seconds = 5;          // Online time on this network
+  string display_name = 6;                // Display name
+  PlayerConnectionConfig connection = 7;  // Current connection state
+  string connected_server_name = 8;
+  string connected_proxy_name = 9;
+  map<string, string> properties = 10;    // Network-specific properties
+  string session_id = 11;                 // Current session ID
+}

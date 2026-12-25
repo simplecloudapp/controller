@@ -1,0 +1,130 @@
+syntax = "proto3";
+
+package simplecloud.controller.v2;
+
+option java_package = "app.simplecloud.proto.controller.v2";
+option java_multiple_files = true;
+
+import "controller_configuration.proto";
+
+message StartServerRequest {
+  string mc_network_id = 1;
+  string server_id = 2;
+
+  oneof server_config {
+    ServerGroupConfig server_group = 3;
+    PersistentServerConfig persistent_server = 4;
+  }
+
+  int32 numerical_id = 5;
+  map<string, string> properties = 6;
+  // The network's display name; empty if it has none.
+  string network_display_name = 7;
+  // The network's slug in the controller. The dashboard sets it to the
+  // organization's slug, but it can differ from the organization's current
+  // slug, for example for networks registered before the dashboard sent one.
+  string network_slug = 8;
+}
+
+message StartServerResponse {
+  bool success = 1;
+  string error_message = 2;
+  string server_id = 3;
+}
+
+message StartServerAcknowledgment {
+  string server_id = 1;
+  bool accepted = 2;
+  string error_message = 3;
+  int64 timestamp = 4;
+}
+
+message StopServerRequest {
+  string server_id = 1;
+}
+
+message StopServerResponse {
+  bool success = 1;
+  string error_message = 2;
+  string server_id = 3;
+}
+
+message StopServerAcknowledgment {
+  string server_id = 1;
+  bool accepted = 2;
+  string error_message = 3;
+  int64 timestamp = 4;
+}
+
+message StatusAcknowledgment {
+  string server_id = 1;
+  bool accepted = 2;
+  string error_message = 3;
+  int64 timestamp = 4;
+}
+
+enum ManualWorkflowScope {
+  MANUAL_WORKFLOW_SCOPE_UNSPECIFIED = 0;
+  MANUAL_WORKFLOW_SCOPE_SERVER = 1;
+  MANUAL_WORKFLOW_SCOPE_SERVER_GROUP = 2;
+  MANUAL_WORKFLOW_SCOPE_PERSISTENT_SERVER = 3;
+}
+
+message ExecuteManualWorkflowRequest {
+  string server_id = 1;
+  string workflow_id = 2;
+  ManualWorkflowScope scope = 3;
+  StartServerRequest start_server_request = 4;
+}
+
+message ExecuteManualWorkflowAcknowledgment {
+  string server_id = 1;
+  string workflow_id = 2;
+  bool accepted = 3;
+  bool success = 4;
+  string error_message = 5;
+  int64 timestamp = 6;
+  int64 duration_ms = 7;
+}
+
+message PresenceCompareRequest {
+  uint32 hash = 1;
+}
+
+message ProxyPresencePlayerSnapshot {
+  string player_id = 1;
+  string name = 2;
+  string display_name = 3;
+  string connected_server_name = 4;
+  string connected_proxy_name = 5;
+  int64 login_timestamp_unix_millis = 6;
+  string client_language = 7;
+  int32 client_version = 8;
+  bool online_mode = 9;
+  string session_id = 10;
+}
+
+message ProxyPresenceCompareResponse {
+  bool match = 1;
+  repeated ProxyPresencePlayerSnapshot players = 2;
+}
+
+message InternalServerStoppedEvent {
+  string server_id = 1;
+  int32 exit_code = 2;
+  bool crashed = 3;
+  string reason = 4;
+  int64 timestamp = 5;
+}
+
+message InternalServerStartingEvent {
+  string server_id = 1;
+  string ip = 2;
+  int32 port = 3;
+  int64 timestamp = 4;
+}
+
+message InternalServerCleanupCompleteEvent {
+  string server_id = 1;
+  int64 timestamp = 2;
+}

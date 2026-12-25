@@ -1,0 +1,167 @@
+syntax = "proto3";
+
+package simplecloud.controller.v2;
+
+option java_package = "app.simplecloud.proto.controller.v2";
+option java_multiple_files = true;
+
+import "controller_types.proto";
+import "controller_configuration.proto";
+
+// Server Group Events
+message ServerGroupCreatedEvent {
+  string network_id = 1;
+  string server_group_id = 2;
+  int64 timestamp = 3;
+  ServerGroupConfig config = 4;
+}
+
+message ServerGroupUpdatedEvent {
+  string network_id = 1;
+  string server_group_id = 2;
+  int64 timestamp = 3;
+  ServerGroupConfig config = 4;
+}
+
+message ServerGroupDeletedEvent {
+  string network_id = 1;
+  string server_group_id = 2;
+  string name = 3;
+  int64 timestamp = 4;
+  ServerGroupConfig config = 5;
+}
+
+// Server Events
+message ServerStartedEvent {
+  string network_id = 1;
+  string server_id = 2;
+  string server_group_id = 3;
+  int64 timestamp = 4;
+  BaseServerConfig config = 5;
+  ServerState state = 6;
+  ServerRuntimeInfo runtime_info = 7;
+  ServerGroupConfig group_config = 8;
+  string persistent_server_id = 9;
+  PersistentServerConfig persistent_server_config = 10;
+}
+
+message ServerStoppedEvent {
+  string network_id = 1;
+  string server_id = 2;
+  string server_group_id = 3;
+  int64 timestamp = 4;
+  string reason = 5;
+  bool crashed = 6;
+  int32 exit_code = 7;
+  BaseServerConfig config = 8;
+  ServerRuntimeInfo runtime_info = 9;
+  ServerGroupConfig group_config = 10;
+  string persistent_server_id = 11;
+  PersistentServerConfig persistent_server_config = 12;
+}
+
+message ServerStateChangedEvent {
+  string network_id = 1;
+  string server_id = 2;
+  string server_group_id = 3;
+  int64 timestamp = 4;
+  ServerState old_state = 5;
+  ServerState new_state = 6;
+  BaseServerConfig config = 7;
+  ServerRuntimeInfo runtime_info = 8;
+  ServerGroupConfig group_config = 9;
+  string persistent_server_id = 10;
+  PersistentServerConfig persistent_server_config = 11;
+}
+
+message ServerDeletedEvent {
+  string network_id = 1;
+  string server_id = 2;
+  string server_group_id = 3;
+  int64 timestamp = 4;
+  BaseServerConfig config = 5;
+  ServerRuntimeInfo runtime_info = 6;
+  ServerGroupConfig group_config = 7;
+  string persistent_server_id = 8;
+  PersistentServerConfig persistent_server_config = 9;
+}
+
+message ServerUpdatedEvent {
+  string network_id = 1;
+  string server_id = 2;
+  string server_group_id = 3;
+  int64 timestamp = 4;
+  BaseServerConfig config = 5;
+  ServerRuntimeInfo runtime_info = 6;
+  ServerGroupConfig group_config = 7;
+  string persistent_server_id = 8;
+  PersistentServerConfig persistent_server_config = 9;
+}
+
+// Persistent Server Events
+message PersistentServerStartedEvent {
+  string network_id = 1;
+  string persistent_server_id = 2;
+  string server_id = 3;
+  int64 timestamp = 4;
+  PersistentServerConfig config = 5;
+  ServerRuntimeInfo runtime_info = 6;
+}
+
+message PersistentServerStoppedEvent {
+  string network_id = 1;
+  string persistent_server_id = 2;
+  string server_id = 3;
+  int64 timestamp = 4;
+  string reason = 5;
+  bool crashed = 6;
+  int32 exit_code = 7;
+  PersistentServerConfig config = 8;
+  ServerRuntimeInfo runtime_info = 9;
+}
+
+message PersistentServerUpdatedEvent {
+  string network_id = 1;
+  string persistent_server_id = 2;
+  int64 timestamp = 3;
+  PersistentServerConfig config = 4;
+}
+
+message PersistentServerCreatedEvent {
+  string network_id = 1;
+  string persistent_server_id = 2;
+  int64 timestamp = 3;
+  PersistentServerConfig config = 4;
+}
+
+message PersistentServerDeletedEvent {
+  string network_id = 1;
+  string persistent_server_id = 2;
+  string name = 3;
+  int64 timestamp = 4;
+  PersistentServerConfig config = 5;
+}
+
+// Blueprint Events
+message BlueprintCreatedEvent {
+  string network_id = 1;
+  string blueprint_id = 2;
+  int64 timestamp = 3;
+  BlueprintConfig config = 4;
+}
+
+message BlueprintUpdatedEvent {
+  string network_id = 1;
+  string blueprint_id = 2;
+  int64 timestamp = 3;
+  BlueprintConfig config = 4;
+}
+
+message BlueprintDeletedEvent {
+  string network_id = 1;
+  string blueprint_id = 2;
+  string name = 3;
+  int64 timestamp = 4;
+  BlueprintConfig config = 5;
+}
+

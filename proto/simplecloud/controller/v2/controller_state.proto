@@ -1,0 +1,161 @@
+syntax = "proto3";
+
+package simplecloud.controller.v2;
+
+option java_package = "app.simplecloud.proto.controller.v2";
+option java_multiple_files = true;
+
+// The controller that owns a network publishes StateBatch on
+// "<network>.state.v1.batch" and StatePulse on "<network>.state.v1.pulse".
+// GET /v0/network-state returns NetworkState in sync and answer modes,
+// or 204 No Content when copies are off.
+//
+// Ids are 16-byte UUIDs. A revision is the network's change number: a later
+// commit has a higher one. A history id names one unbroken run of the
+// database; it is another one whenever the database may have lost or replaced
+// commits, so revisions of two history ids say nothing about each other.
+// History ids are compared for equality only. A client that sees another
+// history id than its copy's must reload.
+
+message StateBatch {
+  fixed64 history_id = 1;
+  // The revision this batch builds on. It holds every item changed in
+  // (base_revision, revision], each as it is at revision.
+  uint64 base_revision = 2;
+  uint64 revision = 3;
+  repeated StateServer servers = 4;
+  repeated bytes deleted_server_ids = 5;
+  repeated StateServerGroup server_groups = 6;
+  repeated bytes deleted_server_group_ids = 7;
+  repeated StatePersistentServer persistent_servers = 8;
+  repeated bytes deleted_persistent_server_ids = 9;
+  reserved 10, 11;
+  reserved "blueprints", "deleted_blueprint_ids";
+}
+
+// The network is implicit in the subject or snapshot request. Last activity
+// travels in StateServerMetrics. An absent optional field is NULL.
+message StateServer {
+  bytes id = 1;
+  // Exactly one of server_group_id and persistent_server_id is set.
+  optional bytes server_group_id = 2;
+  optional bytes persistent_server_id = 3;
+  optional bytes serverhost_id = 4;
+  int32 numerical_id = 5;
+  // A string, because the ServerState enum lacks states the column holds.
+  string state = 6;
+  optional string ip = 7;
+  optional int64 port = 8;
+  int64 min_memory = 9;
+  int64 max_memory = 10;
+  int64 max_players = 11;
+  // The column's JSON value, as the HTTP API encodes it.
+  bytes properties_json = 12;
+  sfixed64 created_at_micros = 13;
+  sfixed64 updated_at_micros = 14;
+  // The first 8 bytes of the SHA-256 of this message with content_hash unset,
+  // in the controller's deterministic encoding. A client stores it and never
+  // computes it.
+  fixed64 content_hash = 15;
+}
+
+// A server group in this network. An absent optional field is NULL.
+message StateServerGroup {
+  bytes id = 1;
+  string name = 2;
+  // A string, as the column is.
+  string type = 3;
+  int32 min_memory = 4;
+  int32 max_memory = 5;
+  int32 max_players = 6;
+  int32 priority = 7;
+  bool active = 8;
+  repeated string tags = 9;
+  string deployment_strategy = 10;
+  string source_type = 11;
+  optional bytes blueprint_id = 12;
+  optional string image = 13;
+  // The column's JSON value, as the HTTP API encodes it.
+  bytes properties_json = 14;
+  // Each config column, decoded and encoded with the controller's type for
+  // it, so a key the column lacks has the controller's default.
+  bytes deployment_json = 15;
+  bytes scaling_json = 16;
+  bytes workflows_json = 17;
+  sfixed64 created_at_micros = 18;
+  sfixed64 updated_at_micros = 19;
+  // As StateServer.content_hash.
+  fixed64 content_hash = 20;
+}
+
+// A persistent server in this network. An absent optional field is NULL.
+message StatePersistentServer {
+  bytes id = 1;
+  string name = 2;
+  string type = 3;
+  int32 min_memory = 4;
+  int32 max_memory = 5;
+  int32 max_players = 6;
+  int32 priority = 7;
+  bool active = 8;
+  repeated string tags = 9;
+  optional bytes serverhost_id = 10;
+  string source_type = 11;
+  optional bytes blueprint_id = 12;
+  optional string image = 13;
+  // The column's JSON value, as the HTTP API encodes it.
+  bytes properties_json = 14;
+  // As StateServerGroup.workflows_json.
+  bytes workflows_json = 15;
+  sfixed64 created_at_micros = 16;
+  sfixed64 updated_at_micros = 17;
+  // As StateServer.content_hash.
+  fixed64 content_hash = 18;
+}
+
+// What a client does with its copy of the network.
+enum StateCopyMode {
+  // Read as STATE_COPY_MODE_OFF.
+  STATE_COPY_MODE_UNSPECIFIED = 0;
+  // The client keeps no copy.
+  STATE_COPY_MODE_OFF = 1;
+  // The client keeps its copy in step and checks it, but reads over HTTP.
+  STATE_COPY_MODE_SYNC = 2;
+  // The copy answers reads.
+  STATE_COPY_MODE_ANSWER = 3;
+}
+
+message StatePulse {
+  fixed64 history_id = 1;
+  // The newest revision relayed in this history, by this owner or a former
+  // one, as the owner's last good round read it.
+  uint64 revision = 2;
+  // Only servers with fresh metrics.
+  repeated StateServerMetrics metrics = 3;
+  StateCopyMode copy_mode = 4;
+  // The XOR of the content_hash of every server, server group and persistent
+  // server of the network at revision, read from the database. Absent while
+  // the owner has none for revision. A copy at revision whose own XOR differs
+  // is wrong.
+  optional fixed64 checksum = 5;
+}
+
+message StateServerMetrics {
+  bytes server_id = 1;
+  uint32 player_count = 2;
+  double cpu_usage = 3;
+  double memory_usage = 4;
+  optional sfixed64 last_activity_nanos = 5;
+}
+
+message NetworkState {
+  fixed64 history_id = 1;
+  uint64 revision = 2;
+  repeated StateServer servers = 3;
+  repeated StateServerGroup server_groups = 4;
+  repeated StatePersistentServer persistent_servers = 5;
+  reserved 6;
+  reserved "blueprints";
+  repeated StateServerMetrics metrics = 7;
+  StateCopyMode copy_mode = 8;
+}

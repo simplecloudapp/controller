@@ -1,0 +1,39 @@
+syntax = "proto3";
+
+package simplecloud.controller.v2;
+
+option java_package = "app.simplecloud.proto.controller.v2";
+option java_multiple_files = true;
+
+import "controller_types.proto";
+
+message PingStatus {
+  bool successful = 1;
+  int32 latency_ms = 2;
+  PingServerType server_type = 3;
+  string motd = 4;
+  string version_name = 5;
+  int32 version_protocol = 6;
+  string favicon = 7;
+  int32 player_count = 8;
+  int32 max_players = 9;
+  repeated string player_names = 10;
+}
+
+message ServerStatusEvent {
+  string server_id = 1;
+  int64 timestamp = 2;
+  double cpu_usage_percent = 3;
+  int64 memory_used_bytes = 4;
+  int64 memory_total_bytes = 5;
+  double memory_usage_percent = 6;
+  PingStatus ping = 7;
+  int64 uptime_seconds = 8;
+}
+
+message PlayerCountUpdateEvent {
+  string server_id = 1;
+  int32 player_count = 2;
+  int32 max_players = 3;
+  int64 timestamp = 4;
+}

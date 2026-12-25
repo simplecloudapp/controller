@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package simplecloud.controller.v2;
+
+option java_package = "app.simplecloud.proto.controller.v2";
+option java_multiple_files = true;
+
+message LogMessage {
+  int64 timestamp = 1;      // Unix nanoseconds when log was generated
+  uint64 sequence = 2;      // Monotonically increasing counter per server session
+  string trace_id = 3;      // Optional - groups related lines (stack traces)
+  string message = 4;       // The actual log content
+}
+

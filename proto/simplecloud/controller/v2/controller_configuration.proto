@@ -1,0 +1,106 @@
+syntax = "proto3";
+
+package simplecloud.controller.v2;
+
+option java_package = "app.simplecloud.proto.controller.v2";
+option java_multiple_files = true;
+
+import "controller_types.proto";
+
+message SourceConfig {
+  SourceType source_type = 1;
+  oneof source {
+    BlueprintConfig blueprint = 2;
+    ImageConfig image = 3;
+  }
+}
+
+message BlueprintConfig {
+  string blueprint_id = 1;
+  string name = 2;
+  string configurator = 3;
+  string minecraft_version = 4;
+  string server_url = 5;
+  string server_software = 6;
+  string software_version = 7;
+  RuntimeConfig runtime = 8;
+  repeated string workflow_steps = 9;
+}
+
+message ImageConfig {
+  string image = 1;
+}
+
+message RuntimeConfig {
+  RuntimeType type = 1;
+  map<string, string> with = 2;
+}
+
+message DeploymentHost {
+  string name = 1;
+  int32 priority = 2;
+}
+
+message DeploymentConfig {
+  DeploymentStrategy strategy = 1;
+  repeated DeploymentHost hosts = 2;
+}
+
+message ScaleDownConfig {
+  string idle_time = 1;
+  bool ignore_players = 2;
+}
+
+message ScalingConfig {
+  int32 min_servers = 1;
+  int32 max_servers = 2;
+  ScalingMode scaling_mode = 3;
+  int32 available_slots = 4;
+  double player_threshold = 5;
+  ScaleDownConfig scale_down = 6;
+}
+
+message WorkflowTriggers {
+  repeated string start = 1;
+  repeated string stop = 2;
+}
+
+message WorkflowConfig {
+  WorkflowTriggers when = 1;
+  repeated string manual = 2;
+}
+
+message Plugin {
+  string id = 1;
+  string name = 2;
+  string source_type = 3;
+  string source_value = 4;
+  optional string version = 5;
+  bool required = 6;
+}
+
+message BaseServerConfig {
+  string name = 1;
+  ServerType type = 2;
+  int32 min_memory = 3;
+  int32 max_memory = 4;
+  int32 max_players = 5;
+  repeated string tags = 6;
+  map<string, string> properties = 7;
+  WorkflowConfig workflows = 8;
+  SourceConfig source_config = 9;
+  repeated Plugin plugins = 10;
+  bool active = 11;
+  optional int32 priority = 12;
+}
+
+message ServerGroupConfig {
+  BaseServerConfig base_config = 1;
+  DeploymentConfig deployment = 2;
+  ScalingConfig scaling = 3;
+}
+
+message PersistentServerConfig {
+  BaseServerConfig base_config = 1;
+  string deployment_host = 2;
+}

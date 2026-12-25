@@ -1,0 +1,39 @@
+syntax = "proto3";
+
+package simplecloud.player.v2;
+
+option java_package = "app.simplecloud.proto.player.v2";
+option java_multiple_files = true;
+
+// Server selection mode for connect requests
+enum ServerSelectionMode {
+  SERVER_SELECTION_MODE_UNSPECIFIED = 0;
+  SERVER_SELECTION_MODE_RANDOM = 1;
+  SERVER_SELECTION_MODE_MIN_PLAYERS = 2;
+  SERVER_SELECTION_MODE_MAX_PLAYERS = 3;
+  SERVER_SELECTION_MODE_FIRST = 4;
+}
+
+// Result of a player connect attempt
+enum ConnectResult {
+  CONNECT_RESULT_UNSPECIFIED = 0;
+  CONNECT_RESULT_SUCCESS = 1;
+  CONNECT_RESULT_ALREADY_CONNECTED = 2;
+  CONNECT_RESULT_SERVER_NOT_FOUND = 3;
+  CONNECT_RESULT_FAILED = 4;
+}
+
+// Chat mode for client settings
+enum ChatMode {
+  CHAT_MODE_UNSPECIFIED = 0;
+  CHAT_MODE_ENABLED = 1;
+  CHAT_MODE_COMMANDS_ONLY = 2;
+  CHAT_MODE_HIDDEN = 3;
+}
+
+// Main hand preference
+enum MainHand {
+  MAIN_HAND_UNSPECIFIED = 0;
+  MAIN_HAND_LEFT = 1;
+  MAIN_HAND_RIGHT = 2;
+}

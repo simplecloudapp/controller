@@ -1,0 +1,62 @@
+syntax = "proto3";
+
+package simplecloud.controller.v2;
+
+option java_package = "app.simplecloud.proto.controller.v2";
+option java_multiple_files = true;
+
+enum ServerType {
+  SERVER_TYPE_UNSPECIFIED = 0;
+  SERVER_TYPE_SERVER = 1;
+  SERVER_TYPE_PROXY = 2;
+}
+
+enum SourceType {
+  SOURCE_TYPE_UNSPECIFIED = 0;
+  SOURCE_TYPE_BLUEPRINT = 1;
+  SOURCE_TYPE_IMAGE = 2;
+}
+
+enum ServerState {
+  SERVER_STATE_UNSPECIFIED = 0;
+  SERVER_STATE_PREPARING = 1;
+  SERVER_STATE_STARTING = 2;
+  SERVER_STATE_AVAILABLE = 3;
+  SERVER_STATE_INGAME = 4;
+  SERVER_STATE_STOPPING = 5;
+}
+
+enum DeploymentStrategy {
+  DEPLOYMENT_STRATEGY_UNSPECIFIED = 0;
+  DEPLOYMENT_STRATEGY_WHITELIST = 1;
+  DEPLOYMENT_STRATEGY_BLACKLIST = 2;
+}
+
+enum ScalingMode {
+  SCALING_MODE_UNSPECIFIED = 0;
+  SCALING_MODE_SLOTS = 1;
+  SCALING_MODE_SERVER = 2;
+}
+
+enum RuntimeType {
+  RUNTIME_TYPE_UNSPECIFIED = 0;
+  RUNTIME_TYPE_JAVA = 1;
+  RUNTIME_TYPE_BINARY = 2;
+}
+
+enum PingServerType {
+  PING_SERVER_TYPE_UNSPECIFIED = 0;
+  PING_SERVER_TYPE_JAVA = 1;
+  PING_SERVER_TYPE_BEDROCK = 2;
+}
+
+message ServerRuntimeInfo {
+  string server_id = 1;
+  string ip = 2;
+  int32 port = 3;
+  int32 numerical_id = 4;  // -1 for persistent servers
+  string serverhost_id = 5;
+  ServerState state = 6;
+  int32 player_count = 7;
+  int32 max_players = 8;
+}

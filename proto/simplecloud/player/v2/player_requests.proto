@@ -1,0 +1,244 @@
+syntax = "proto3";
+
+package simplecloud.player.v2;
+
+option java_package = "app.simplecloud.proto.player.v2";
+option java_multiple_files = true;
+
+import "player_types.proto";
+import "player_configuration.proto";
+import "adventure_types.proto";
+
+// ============================================================================
+// Player Management Requests
+// ============================================================================
+
+// Request: Kick a player from the network
+message KickPlayerRequest {
+  string player_id = 1;
+  simplecloud.adventure.v1.AdventureComponent reason = 2;
+}
+
+// Response: Kick player result
+message KickPlayerResponse {
+  bool success = 1;
+}
+
+// Request: Connect player to a specific server
+//
+// Senders set exactly one of server_id and server_name. A proxy that receives
+// both uses server_id and ignores server_name.
+message ConnectPlayerRequest {
+  string player_id = 1;
+  // The name the proxy registered the server under. Set for a direct send,
+  // which goes straight to the proxy without the controller.
+  string server_name = 2;
+  // The cloud server ID. Set by the controller, which resolves every cloud
+  // connect target (server, server group, persistent server) to one server.
+  string server_id = 3;
+}
+
+// Response: Connect player result
+message ConnectPlayerResponse {
+  ConnectResult result = 1;
+}
+
+// Request: Connect player to a server group with selection mode
+//
+// Deprecated: proxies never handled this request. The controller resolves
+// the target itself and sends ConnectPlayerRequest with server_id.
+message ConnectPlayerToGroupRequest {
+  option deprecated = true;
+
+  string player_id = 1;
+  string group_name = 2;
+  ServerSelectionMode selection_mode = 3;
+}
+
+// Response: Connect player to group result
+//
+// Deprecated: the response to the deprecated ConnectPlayerToGroupRequest.
+// ConnectPlayerResponse replaces it.
+message ConnectPlayerToGroupResponse {
+  option deprecated = true;
+
+  ConnectResult result = 1;
+  string server_name = 2;
+}
+
+// Request: Connect player to a persistent server
+//
+// Deprecated: proxies never handled this request. The controller resolves
+// the target itself and sends ConnectPlayerRequest with server_id.
+message ConnectPlayerToPersistentServerRequest {
+  option deprecated = true;
+
+  string player_id = 1;
+  string persistent_server_id = 2;
+}
+
+// Response: Connect player to persistent server result
+//
+// Deprecated: the response to the deprecated
+// ConnectPlayerToPersistentServerRequest. ConnectPlayerResponse replaces it.
+message ConnectPlayerToPersistentServerResponse {
+  option deprecated = true;
+
+  ConnectResult result = 1;
+}
+
+// ============================================================================
+// Proxy Integration Requests
+// ============================================================================
+
+// Request: Player login (from proxy to controller)
+message PlayerLoginRequest {
+  string unique_id = 1;           // Minecraft UUID
+  string name = 2;                // Current Minecraft name
+  string display_name = 3;
+  string connected_proxy_name = 4;
+  // Java hashCode() of the client's socket address. For IPv4 that is the
+  // address plus the port, so most of the address can be read back from it.
+  string address_hash = 5;
+  int32 client_version = 6;
+  bool online_mode = 7;
+  string client_language = 8;
+  // Skin data for profile
+  string texture = 9;
+  reserved 10;                    // Was: signature (removed - not needed)
+}
+
+// Response: Player login result
+message PlayerLoginResponse {
+  bool success = 1;
+  string error_message = 2;
+  PlayerConfig config = 3;
+  string session_id = 4;          // New session ID
+  bool is_new_player = 5;         // First time on this network
+  bool name_changed = 6;          // Name changed since last login
+}
+
+// Request: Player disconnect (from proxy to controller)
+message PlayerDisconnectRequest {
+  string player_id = 1;           // Minecraft UUID
+}
+
+// Response: Player disconnect result
+message PlayerDisconnectResponse {
+  bool success = 1;
+  int64 session_duration_seconds = 2;
+}
+
+// Request: Player server switch (from proxy to controller)
+message PlayerServerSwitchRequest {
+  string player_id = 1;
+  string new_server_name = 2;
+}
+
+// Response: Player server switch result
+message PlayerServerSwitchResponse {
+  bool success = 1;
+}
+
+// ============================================================================
+// Profile Service Requests (Name/Skin History)
+// ============================================================================
+
+// Request: Get player profiles (name/skin history)
+message GetPlayerProfilesRequest {
+  string player_id = 1;  // Minecraft UUID
+  int32 limit = 2;
+  int32 offset = 3;
+}
+
+// Response: Player profiles
+message GetPlayerProfilesResponse {
+  repeated PlayerProfile profiles = 1;
+  int64 total = 2;
+}
+
+// Request: Get latest player profile
+message GetLatestProfileRequest {
+  string player_id = 1;  // Minecraft UUID
+}
+
+// Response: Latest player profile
+message GetLatestProfileResponse {
+  PlayerProfile profile = 1;
+}
+
+// ============================================================================
+// Session Service Requests
+// ============================================================================
+
+// Request: Get player session by ID
+message GetPlayerSessionRequest {
+  string session_id = 1;
+}
+
+// Response: Player session with settings
+message GetPlayerSessionResponse {
+  PlayerSession session = 1;
+  PlayerClientSettings settings = 2;
+}
+
+// Request: List player sessions
+message ListPlayerSessionsRequest {
+  string network_id = 1;
+  string player_id = 2;   // Minecraft UUID
+  int32 limit = 3;
+  int32 offset = 4;
+}
+
+// Response: Player sessions list
+message ListPlayerSessionsResponse {
+  repeated PlayerSession sessions = 1;
+  int64 total = 2;
+}
+
+// Request: Update client settings
+message UpdateClientSettingsRequest {
+  string session_id = 1;
+  PlayerClientSettings settings = 2;
+}
+
+// Response: Update client settings result
+message UpdateClientSettingsResponse {
+  bool success = 1;
+  PlayerClientSettings settings = 2;
+}
+
+// ============================================================================
+// Online Time Requests
+// ============================================================================
+
+// Request: Get player online time for a network
+message GetPlayerOnlineTimeRequest {
+  string network_id = 1;
+  string player_id = 2;  // Minecraft UUID
+}
+
+// Response: Player online time
+message GetPlayerOnlineTimeResponse {
+  int64 online_time_seconds = 1;
+}
+
+// Request: Get top players by online time
+message GetTopPlayersOnlineTimeRequest {
+  string network_id = 1;
+  int32 limit = 2;
+  int32 offset = 3;
+}
+
+// Response: Top players by online time
+message GetTopPlayersOnlineTimeResponse {
+  repeated PlayerOnlineTime players = 1;
+  int64 total = 2;
+}
+
+// Player online time entry
+message PlayerOnlineTime {
+  string player_id = 1;     // Minecraft UUID
+  string name = 2;          // Current name
+  int64 online_time_seconds = 3;
+}

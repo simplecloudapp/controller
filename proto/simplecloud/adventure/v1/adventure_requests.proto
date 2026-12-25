@@ -1,0 +1,93 @@
+syntax = "proto3";
+
+package simplecloud.adventure.v1;
+
+option java_package = "app.simplecloud.proto.adventure.v1";
+option java_multiple_files = true;
+
+import "adventure_types.proto";
+
+// Request: Send a chat message to a player
+message SendMessageRequest {
+  string target_id = 1;
+  AdventureComponent message = 2;
+}
+
+// Request: Send an actionbar message to a player
+message SendActionbarRequest {
+  string target_id = 1;
+  AdventureComponent message = 2;
+}
+
+// Request: Set player list header and footer
+message SendPlayerListHeaderAndFooterRequest {
+  string target_id = 1;
+  AdventureComponent header = 2;
+  AdventureComponent footer = 3;
+}
+
+// Request: Open a book for a player
+message SendOpenBookRequest {
+  string target_id = 1;
+  AdventureBook book = 2;
+}
+
+// Request: Play a sound to a player
+message SendPlaySoundRequest {
+  string target_id = 1;
+  AdventureSound sound = 2;
+}
+
+// Request: Play a sound at specific coordinates
+message SendPlaySoundAtCoordinatesRequest {
+  string target_id = 1;
+  AdventureSound sound = 2;
+  SoundCoordinates coordinates = 3;
+}
+
+// Request: Stop a sound for a player
+message SendStopSoundRequest {
+  string target_id = 1;
+  optional string sound = 2;
+  optional SoundSource source = 3;
+}
+
+// Request: Clear title for a player
+message SendClearTitleRequest {
+  string target_id = 1;
+}
+
+// Request: Reset title for a player
+message SendResetTitleRequest {
+  string target_id = 1;
+}
+
+// Request: Show a boss bar to a player
+message SendBossBarRequest {
+  string target_id = 1;
+  AdventureBossBar boss_bar = 2;
+}
+
+// Request: Remove a boss bar from a player
+message SendBossBarRemoveRequest {
+  string target_id = 1;
+  string boss_bar_id = 2;
+}
+
+// Request: Send title (main title part)
+message SendTitleRequest {
+  string target_id = 1;
+  AdventureComponent title = 2;
+}
+
+// Request: Send subtitle
+message SendSubtitleRequest {
+  string target_id = 1;
+  AdventureComponent subtitle = 2;
+}
+
+// Request: Set title times
+message SendTitleTimesRequest {
+  string target_id = 1;
+  TitleTimes times = 2;
+}

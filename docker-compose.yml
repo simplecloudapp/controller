@@ -1,0 +1,68 @@
+services:
+  nats:
+    image: nats:latest
+    ports:
+      - "4222:4222" # Client connections
+      - "8222:8222" # HTTP monitoring
+      - "443:443"   # WebSocket connections
+    command:
+      - "--config=/etc/nats/nats-server.conf"
+    environment:
+      - JWT_SECRET=test-secret
+    volumes:
+      - nats-data:/data
+      - ./run/nats-server.conf:/etc/nats/nats-server.conf:ro
+    restart: unless-stopped
+
+  #  db:
+  #    image: postgres:latest
+  #    ports:
+  #      - "5432:5432"
+  #    environment:
+  #      POSTGRES_USER: postgres
+  #      POSTGRES_PASSWORD: postgres
+  #      POSTGRES_DB: postgres
+  #    volumes:
+  #      - postgres-data:/var/lib/postgresql/data
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:latest
+    container_name: clickhouse
+    ports:
+      - "8123:8123" # HTTP interface
+      - "9002:9000" # Native client
+    healthcheck:
+      test: ["CMD", "clickhouse-client", "--host", "localhost"]
+      interval: 5s
+      retries: 5
+      start_period: 5s
+      timeout: 5s
+    environment:
+      - CLICKHOUSE_USER=default
+      - CLICKHOUSE_PASSWORD=default
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+      - ./deployment/clickhouse/init:/docker-entrypoint-initdb.d:ro
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:latest
+    container_name: otel-collector
+    restart: always
+    command: ["--config", "/etc/otel-collector-config.yaml"]
+    volumes:
+      - ./deployment/otel/otel-collector-config.yaml:/etc/otel-collector-config.yaml:ro
+    ports:
+      - "4317:4317"
+      - "4318:4318"
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+
+volumes:
+  nats-data:
+  postgres-data:
+  clickhouse_data: {}
+
+networks:
+  observability:
+    driver: bridge
